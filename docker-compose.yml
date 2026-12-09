@@ -26,6 +26,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      # Healthy only after composer install + migrations finished and the server is up.
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://localhost:8000/up') === false ? 1 : 0);\""]
+      interval: 5s
+      retries: 60
+      start_period: 30s
 
   frontend:
     image: node:22-alpine
@@ -38,7 +44,8 @@ services:
     ports:
       - "${FRONTEND_PORT:-5173}:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   db-data:

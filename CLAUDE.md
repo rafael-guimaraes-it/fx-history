@@ -14,8 +14,8 @@ Cotações diárias do Banco Central Europeu via [Frankfurter](https://frankfurt
 ## Comandos
 ```bash
 cp .env.example .env
-docker compose up -d --build
-docker compose exec backend php artisan migrate --seed
+docker compose up -d --build --wait   # composer install + migrations no entrypoint
+docker compose exec backend php artisan db:seed
 docker compose exec backend php artisan test
 docker compose exec frontend npm run lint
 docker compose exec frontend npm run typecheck

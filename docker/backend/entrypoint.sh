@@ -10,4 +10,8 @@ if [ ! -f .env ]; then
   php artisan key:generate --force
 fi
 
+# The db service is already healthy (depends_on), so migrating here removes the
+# "ran migrate before composer finished" race on the first start.
+php artisan migrate --force
+
 exec php artisan serve --host=0.0.0.0 --port=8000
