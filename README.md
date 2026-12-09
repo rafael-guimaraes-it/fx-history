@@ -4,7 +4,7 @@
 
 Conversor de moedas com histórico de câmbio, para quem viaja ou compra em moeda estrangeira.
 
-![Tela principal](docs/screenshots/principal.png)
+![Demonstração do fx-history](docs/screenshots/demo.gif)
 
 ## Funcionalidades
 - Conversão entre 31 moedas com a cotação de referência do dia.
