@@ -65,4 +65,4 @@ Todas as respostas seguem o formato `{success, message, data}`. As listagens tra
 - Outros idiomas
 
 ## Autor
-Rafael Guimarães · [LinkedIn](https://www.linkedin.com/in/SEU-PERFIL) · [GitHub](https://github.com/rafael-guimaraes-it)
+Rafael Guimarães · [LinkedIn](https://www.linkedin.com/in/rafael-guimarães-944068308) · [GitHub](https://github.com/rafael-guimaraes-it)
