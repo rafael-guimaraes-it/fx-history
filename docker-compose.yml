@@ -19,8 +19,13 @@ services:
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
+      # The front fires several requests at once; one worker would queue them.
+      PHP_CLI_SERVER_WORKERS: 4
     volumes:
       - ./backend:/var/www/backend
+      # vendor lives in a Docker volume: reading thousands of PHP files through a
+      # Windows/macOS bind mount makes every request take seconds.
+      - backend-vendor:/var/www/backend/vendor
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -38,6 +43,9 @@ services:
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     env_file: .env
+    environment:
+      # File change events don't cross Windows bind mounts; poll so hot reload works.
+      VITE_USE_POLLING: "true"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -49,3 +57,4 @@ services:
 
 volumes:
   db-data:
+  backend-vendor:

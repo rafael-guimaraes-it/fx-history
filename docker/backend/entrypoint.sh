@@ -14,4 +14,5 @@ fi
 # "ran migrate before composer finished" race on the first start.
 php artisan migrate --force
 
-exec php artisan serve --host=0.0.0.0 --port=8000
+# --no-reload lets PHP_CLI_SERVER_WORKERS take effect (env comes from compose anyway).
+exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
