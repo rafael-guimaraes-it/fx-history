@@ -11,6 +11,6 @@ class CurrencyController extends Controller
 {
     public function index(): JsonResponse
     {
-        return ApiResponse::success(array_map(fn (Currency $c) => $c->value, Currency::cases()));
+        return ApiResponse::data(array_map(fn (Currency $c) => $c->value, Currency::cases()));
     }
 }

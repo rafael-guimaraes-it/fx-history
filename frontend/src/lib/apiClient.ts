@@ -1,4 +1,4 @@
-import type { ApiEnvelope, ValidationErrors } from '../types/api'
+import type { ApiEnvelope, ApiErrorBody, ValidationErrors } from '../types/api'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
 
@@ -26,8 +26,12 @@ function buildUrl(path: string, query?: Query): string {
   return url.toString()
 }
 
-function isEnvelope(body: unknown): body is ApiEnvelope<unknown> & { errors?: ValidationErrors } {
-  return typeof body === 'object' && body !== null && 'success' in body && 'message' in body
+function isEnvelope(body: unknown): body is ApiEnvelope<unknown> {
+  return typeof body === 'object' && body !== null && 'data' in body
+}
+
+function isErrorBody(body: unknown): body is ApiErrorBody {
+  return typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string'
 }
 
 /** Calls the API and returns the full envelope, or throws ApiError. */
@@ -48,10 +52,14 @@ export async function request<TEnvelope extends ApiEnvelope<unknown>>(
 
   const body: unknown = await response.json().catch(() => null)
 
-  if (!response.ok || !isEnvelope(body) || !body.success) {
-    const message = isEnvelope(body) ? body.message : 'Unexpected server response.'
-    const errors = isEnvelope(body) && body.errors ? body.errors : {}
+  if (!response.ok) {
+    const message = isErrorBody(body) ? body.message : 'Unexpected server response.'
+    const errors = isErrorBody(body) && body.errors ? body.errors : {}
     throw new ApiError(message, response.status, errors)
+  }
+
+  if (!isEnvelope(body)) {
+    throw new ApiError('Unexpected server response.', response.status)
   }
 
   return body as TEnvelope

@@ -15,9 +15,7 @@ class ConvertController extends Controller
     {
         $result = $convert($request->from(), $request->to(), $request->amount());
 
-        return ApiResponse::success(
-            new ConversionResultResource($result),
-            $result->stale ? 'Rate provider unavailable. Showing the last known rate.' : 'OK',
-        );
+        // A stale rate is signalled by data.stale, not by the status: the conversion still worked.
+        return ApiResponse::data(new ConversionResultResource($result));
     }
 }

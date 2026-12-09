@@ -9,7 +9,7 @@ export async function fetchConversions(filters: ConversionFilters): Promise<Pagi
   })
 }
 
-export async function saveConversion(params: ConvertParams): Promise<{ conversion: Conversion; message: string }> {
+export async function saveConversion(params: ConvertParams): Promise<Conversion> {
   const res = await request<ApiEnvelope<Conversion>>('/conversions', { method: 'POST', body: params })
-  return { conversion: res.data, message: res.message }
+  return res.data
 }

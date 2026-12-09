@@ -15,7 +15,7 @@ class HistoryController extends Controller
     {
         $fetched = $rates->history($request->from(), $request->to(), $request->range());
 
-        return ApiResponse::success(
+        return ApiResponse::data(
             [
                 'from' => $request->from()->value,
                 'to' => $request->to()->value,
@@ -23,7 +23,6 @@ class HistoryController extends Controller
                 'stale' => $fetched->isStale(),
                 'points' => array_map(fn (RatePoint $p) => ['date' => $p->date, 'rate' => $p->rate], $fetched->value),
             ],
-            $fetched->isStale() ? 'Rate provider unavailable. Showing the last known history.' : 'OK',
         );
     }
 }

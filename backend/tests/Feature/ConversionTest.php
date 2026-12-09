@@ -18,7 +18,7 @@ class ConversionTest extends TestCase
 
         $this->postJson('/api/conversions', ['from' => 'USD', 'to' => 'JPY', 'amount' => 2, 'rate' => 999])
             ->assertCreated()
-            ->assertJsonPath('success', true)
+            ->assertJsonMissingPath('success')
             ->assertJsonPath('data.rate', 150.25)
             ->assertJsonPath('data.converted_amount', 300.5);
 

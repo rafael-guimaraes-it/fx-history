@@ -4,7 +4,7 @@
 
 Conversor de moedas com **histórico de câmbio**, para quem viaja ou compra em moeda estrangeira: converte valores com a cotação do dia, mostra a evolução do par em gráfico e guarda as conversões feitas. Se a fonte de cotações cair, o app **continua respondendo** com o último valor conhecido e avisa que o dado está desatualizado.
 
-> Projeto pessoal de portfólio · React + TypeScript · Laravel 13 · PostgreSQL · Docker · 30 testes
+> Projeto pessoal de portfólio · React + TypeScript · Laravel 13 · PostgreSQL · Docker · 33 testes
 
 ![Demonstração do fx-history: conversão, gráfico em 30/90/365 dias, inversão de moedas e conversões salvas com paginação](docs/screenshots/demo.gif)
 
@@ -24,11 +24,11 @@ Conversor de moedas com **histórico de câmbio**, para quem viaja ou compra em 
 1. **A fonte de cotações é um detalhe trocável.** O app depende só da interface `RateSource`; a implementação (`FrankfurterRateSource`) é escolhida no container a partir de `config/rates.php`. Uma fonte nova é uma classe nova, sem tocar em controller nem em regra de negócio.
 2. **A falha do terceiro não derruba o app.** Toda chamada externa tem timeout explícito. O `RateService` guarda um cache curto (para não repetir a mesma chamada a uma API gratuita e sem SLA) e o *último valor conhecido*. Se o provedor falha, a resposta sai com `stale: true` e a tela avisa. Só sem nenhum valor anterior a API responde 503, com mensagem genérica.
 3. **O servidor não confia no cliente.** Ao salvar uma conversão, a cotação é sempre buscada no backend; um `rate` enviado pelo navegador é ignorado (e há teste para isso).
-4. **Contrato da API único.** Toda resposta vem em `{success, message, data}`; listagens trazem o bloco `pagination` completo. Paginação e filtro acontecem no banco, nunca no front.
+4. **Contrato da API enxuto.** Sucesso vem em `{data}` (listagens com o bloco `pagination` completo) e erro em `{message}`, mais `errors` por campo no 422, que é o formato nativo do Laravel. Sem campo `success`: quem diz se deu certo é o status HTTP, e não existe chance de os dois discordarem. Paginação e filtro acontecem no banco, nunca no front.
 5. **Controller fino.** Validação em FormRequest, regra em Actions (`ConvertAmount`, `SaveConversion`, `ListConversions`), resposta em API Resource. Moedas e períodos são Backed Enums.
 6. **Erros com nome no front.** Uma classe `ApiError` com `statusCode` e erros por campo; 422 nunca é repetido, e a tela mostra uma mensagem própria por situação, nunca o texto cru do servidor.
 7. **Rápido também no Windows.** O `vendor` fica num volume do Docker e o PHP roda com opcache: cada chamada caiu de 3–5 s para ~200 ms.
-8. **30 testes:** 20 no back (sucesso, validação 422, timeout, erro 500, payload inesperado e fallback, com `Http::fake`) e 10 no front (cliente HTTP, formatação e paginação da tabela).
+8. **33 testes:** 21 no back (sucesso, validação 422, timeout, erro 500, payload inesperado, fallback e formato do erro, com `Http::fake`) e 12 no front (cliente HTTP, formatação e paginação da tabela).
 
 ## 🧱 Stack
 
@@ -41,7 +41,7 @@ Conversor de moedas com **histórico de câmbio**, para quem viaja ou compra em 
 
 ```
 React ──HTTP /api──▶ Laravel ──▶ PostgreSQL
- (TanStack Query)      │  FormRequest → Action → API Resource  {success, message, data}
+ (TanStack Query)      │  FormRequest → Action → API Resource  {data} · erro {message}
                        └── RateService ──▶ RateSource (interface)
                              │  cache curto + último valor conhecido
                              └── FrankfurterRateSource ──▶ api.frankfurter.dev (BCE)
@@ -51,6 +51,8 @@ Frontend, por módulo: `types/` → `services/` (HTTP) → `hooks/` (TanStack Qu
 
 <details>
 <summary><b>Endpoints da API</b></summary>
+
+Sucesso em `{ "data": ... }` (listagens com `pagination`); erro em `{ "message" }`, com `errors` por campo na validação (422).
 
 | Método | Rota | O que faz |
 |---|---|---|

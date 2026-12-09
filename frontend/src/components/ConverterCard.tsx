@@ -50,7 +50,7 @@ export function ConverterCard({ from, to, onPairChange }: Props) {
 
   const swap = () => onPairChange(to, from)
   // Hide a previous result once the user picks another pair, so it never contradicts the selects.
-  const fetched = conversion.data?.result
+  const fetched = conversion.data
   const result = fetched && fetched.from === from && fetched.to === to ? fetched : undefined
   const error = conversion.error ?? save.error
 

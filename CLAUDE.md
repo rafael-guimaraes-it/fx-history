@@ -50,7 +50,7 @@ por e-mail com fila, PWA, outros idiomas.
 **Backend (Laravel)**
 - Chamada externa sempre com timeout explícito (`Http::timeout(5)`). A falha do terceiro não derruba a ação principal: `try/catch` com `report($e)` e, quando der, servir o último valor em cache com aviso de "dado desatualizado".
 - Integração externa atrás de uma interface (`RateSource`), com implementação trocável via container.
-- Resposta da API em formato único: `{success, message, data}`. Listagens com bloco `pagination` completo (`page`, `per_page`, `total`, `last_page`). Paginação sempre no servidor.
+- Resposta da API: sucesso em `{data}`, erro em `{message}` (+ `errors` no 422, formato nativo do Laravel). Sem campo `success`: o status HTTP já diz. Listagens com bloco `pagination` completo (`page`, `per_page`, `total`, `last_page`). Paginação sempre no servidor.
 - Controller fino: valida (FormRequest), chama a regra (Action/Service) e devolve a resposta (API Resource). Regra de negócio nunca no controller.
 - Valores fixos em `config/`. `env()` só dentro de `config/` e sempre com valor padrão.
 - Status e tipos como Backed Enum em `app/Enums/`, nunca strings soltas.

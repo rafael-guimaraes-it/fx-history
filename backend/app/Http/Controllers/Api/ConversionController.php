@@ -20,12 +20,8 @@ class ConversionController extends Controller
 
     public function store(ConvertRequest $request, SaveConversion $save): JsonResponse
     {
-        [$conversion, $result] = $save($request->from(), $request->to(), $request->amount());
+        [$conversion] = $save($request->from(), $request->to(), $request->amount());
 
-        return ApiResponse::success(
-            new ConversionResource($conversion),
-            $result->stale ? 'Saved with the last known rate (provider unavailable).' : 'Conversion saved.',
-            201,
-        );
+        return ApiResponse::data(new ConversionResource($conversion), 201);
     }
 }

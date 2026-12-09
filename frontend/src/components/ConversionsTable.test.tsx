@@ -36,8 +36,6 @@ describe('ConversionsTable', () => {
 
   it('shows the empty state', async () => {
     vi.mocked(fetchConversions).mockResolvedValue({
-      success: true,
-      message: 'OK',
       data: [],
       pagination: { page: 1, per_page: 10, total: 0, last_page: 1 },
     })
@@ -49,8 +47,6 @@ describe('ConversionsTable', () => {
 
   it('asks the server for the next page', async () => {
     vi.mocked(fetchConversions).mockResolvedValue({
-      success: true,
-      message: 'OK',
       data: [conversion],
       pagination: { page: 1, per_page: 10, total: 25, last_page: 3 },
     })
@@ -63,8 +59,6 @@ describe('ConversionsTable', () => {
 
   it('resets to page 1 when filtering by currency', async () => {
     vi.mocked(fetchConversions).mockResolvedValue({
-      success: true,
-      message: 'OK',
       data: [conversion],
       pagination: { page: 1, per_page: 10, total: 1, last_page: 1 },
     })

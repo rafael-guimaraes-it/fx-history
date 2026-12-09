@@ -18,8 +18,6 @@ class ConvertTest extends TestCase
         $this->getJson('/api/convert?from=usd&to=BRL&amount=100')
             ->assertOk()
             ->assertExactJson([
-                'success' => true,
-                'message' => 'OK',
                 'data' => [
                     'from' => 'USD',
                     'to' => 'BRL',
@@ -48,8 +46,8 @@ class ConvertTest extends TestCase
 
         $this->getJson('/api/convert?from=USD&to=USD&amount=-5')
             ->assertStatus(422)
-            ->assertJsonPath('success', false)
-            ->assertJsonPath('data', null)
+            ->assertJsonStructure(['message', 'errors' => ['to', 'amount']])
+            ->assertJsonMissingPath('data')
             ->assertJsonValidationErrors(['to', 'amount']);
 
         Http::assertNothingSent();
@@ -73,8 +71,7 @@ class ConvertTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.stale', true)
             ->assertJsonPath('data.rate_date', '2026-12-01')
-            ->assertJsonPath('data.converted_amount', 51)
-            ->assertJsonPath('message', 'Rate provider unavailable. Showing the last known rate.');
+            ->assertJsonPath('data.converted_amount', 51);
     }
 
     public function test_returns_generic_503_when_provider_fails_and_nothing_is_cached(): void
@@ -83,8 +80,7 @@ class ConvertTest extends TestCase
 
         $this->getJson('/api/convert?from=USD&to=BRL&amount=10')
             ->assertStatus(503)
-            ->assertJsonPath('success', false)
-            ->assertJsonMissing(['secret stack trace']);
+            ->assertExactJson(['message' => 'Exchange rates are temporarily unavailable. Please try again in a few minutes.']);
     }
 
     public function test_unexpected_payload_is_treated_as_provider_failure(): void
@@ -92,5 +88,12 @@ class ConvertTest extends TestCase
         Http::fake(['*' => Http::response(['foo' => 'bar'])]);
 
         $this->getJson('/api/convert?from=USD&to=BRL&amount=10')->assertStatus(503);
+    }
+
+    public function test_unknown_route_returns_message_only(): void
+    {
+        $this->getJson('/api/nope')
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Resource not found.']);
     }
 }

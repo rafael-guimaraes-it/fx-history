@@ -7,33 +7,28 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Every API response has the shape {success, message, data}.
- * Lists add a `pagination` block.
+ * Response contract:
+ * - success: {"data": ...}; lists add a "pagination" block. The HTTP status says it worked.
+ * - error:   {"message": "..."}, plus "errors" per field on 422 (Laravel's native shape).
  */
 final class ApiResponse
 {
-    public static function success(mixed $data = null, string $message = 'OK', int $status = 200): JsonResponse
+    public static function data(mixed $data, int $status = 200): JsonResponse
     {
         if ($data instanceof JsonResource) {
             $data = $data->resolve();
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => $message,
-            'data' => $data,
-        ], $status);
+        return response()->json(['data' => $data], $status);
     }
 
     /**
      * @param  LengthAwarePaginator<int, mixed>  $paginator
      * @param  class-string<JsonResource>  $resource
      */
-    public static function paginated(LengthAwarePaginator $paginator, string $resource, string $message = 'OK'): JsonResponse
+    public static function paginated(LengthAwarePaginator $paginator, string $resource): JsonResponse
     {
         return response()->json([
-            'success' => true,
-            'message' => $message,
             'data' => $resource::collection($paginator->getCollection())->resolve(),
             'pagination' => [
                 'page' => $paginator->currentPage(),
@@ -47,7 +42,7 @@ final class ApiResponse
     /** @param array<string, list<string>>|null $errors */
     public static function error(string $message, int $status, ?array $errors = null): JsonResponse
     {
-        $body = ['success' => false, 'message' => $message, 'data' => null];
+        $body = ['message' => $message];
 
         if ($errors !== null) {
             $body['errors'] = $errors;

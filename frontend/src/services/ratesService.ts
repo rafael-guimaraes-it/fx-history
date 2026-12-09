@@ -7,9 +7,9 @@ export async function fetchCurrencies(): Promise<CurrencyCode[]> {
   return res.data
 }
 
-export async function convert(params: ConvertParams): Promise<{ result: ConversionResult; message: string }> {
+export async function convert(params: ConvertParams): Promise<ConversionResult> {
   const res = await request<ApiEnvelope<ConversionResult>>('/convert', { query: { ...params } })
-  return { result: res.data, message: res.message }
+  return res.data
 }
 
 export async function fetchHistory(from: CurrencyCode, to: CurrencyCode, range: HistoryRange): Promise<RateHistory> {
