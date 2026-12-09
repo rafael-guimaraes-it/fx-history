@@ -13,6 +13,7 @@ final class ListConversions
     {
         return Conversion::query()
             ->when($currency, fn ($query, Currency $c) => $query->involving($c))
+            ->latest()
             ->latest('id')
             ->paginate($perPage);
     }

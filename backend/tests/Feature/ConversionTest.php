@@ -57,6 +57,17 @@ class ConversionTest extends TestCase
             ->assertJsonPath('pagination', ['page' => 3, 'per_page' => 10, 'total' => 23, 'last_page' => 3]);
     }
 
+    public function test_lists_most_recently_saved_first(): void
+    {
+        $older = Conversion::factory()->create(['created_at' => now()->subDays(5)]);
+        $newer = Conversion::factory()->create(['created_at' => now()->subDay()]);
+        $oldest = Conversion::factory()->create(['created_at' => now()->subDays(9)]);
+
+        $this->getJson('/api/conversions')
+            ->assertOk()
+            ->assertJsonPath('data.*.id', [$newer->id, $older->id, $oldest->id]);
+    }
+
     public function test_filters_by_currency_on_either_side(): void
     {
         Conversion::factory()->create(['from_currency' => Currency::CHF, 'to_currency' => Currency::BRL]);
